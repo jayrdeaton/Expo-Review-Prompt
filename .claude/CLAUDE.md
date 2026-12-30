@@ -46,7 +46,8 @@ src/
   __tests__/         - rules.test.ts, reviewPrompt.test.ts
 ```
 
-- **The agreed defaults (Jay, 2026-12-29):** three good moments, three days after the app was first opened, at most once per version. An app can change the first two. The count starts again after each ask, so the next version waits for three more.
+- **The agreed defaults (Jay, 2026-12-29):** three good moments, three days after the app was first opened, at most once per version. An app can change the first two.
+- **At least 120 days between asks (Jay, 2026-12-30: "I don't want to annoy people"),** `minDaysBetween`, on top of once per version. Jay releases often, so once per version alone could ask the same person again within days, and use up the App Store's three prompts in 365 days. The count of good moments starts again after each ask, so the next version waits for three more.
 - **Never import `expo-store-review` itself.** Its JavaScript throws as it loads in a build made without the native module, and Metro reports an error thrown while a module loads as fatal (`guardedLoadModule`), which a `catch` around `import()` or `require()` doesn't stop: a release build would crash. `requireOptionalNativeModule('ExpoStoreReview')` gives null there instead. The package is a peer so that the app installs it and Expo links its native code. The name `ExpoStoreReview` and its two methods aren't in Expo's docs, so check them (`expo-store-review/src/ExpoStoreReview.ts`) at each SDK.
 - **`goodMoment()` runs one at a time,** through a queue of promises, so two together both count and only one can ask.
 - **An ask counts only once `requestReview()` has resolved.** On iOS it rejects while the app is in the background, and `isAvailableAsync()` is false in TestFlight: neither uses up the version.
@@ -58,7 +59,7 @@ src/
 From `src/index.ts`:
 
 - `createReviewPrompt(options?: ReviewPromptOptions): ReviewPrompt` - call once, at module scope
-- `ReviewPromptOptions` (type) - `minMoments?`, `minDays?`, `storageKey?`
+- `ReviewPromptOptions` (type) - `minMoments?`, `minDays?`, `minDaysBetween?`, `storageKey?`
 - `ReviewPrompt` (type) - `goodMoment(): Promise<boolean>`
 
 ## Peer Dependencies

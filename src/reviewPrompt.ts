@@ -10,6 +10,9 @@ export interface ReviewPromptOptions {
   minMoments?: number
   // Days since the app was first opened before it asks at all. 3 by default.
   minDays?: number
+  // Days between one ask and the next, however many versions come out. 120 by default, since the App Store shows at most
+  // three prompts in 365 days.
+  minDaysBetween?: number
   // Where the count is kept in AsyncStorage.
   storageKey?: string
 }
@@ -30,7 +33,7 @@ const nativeStoreReview = () => requireOptionalNativeModule<NativeStoreReview>('
 
 // Create one per app, at module scope, in a file the first screen imports: creating it is what notes the day the app
 // was first opened.
-export const createReviewPrompt = ({ minMoments = 3, minDays = 3, storageKey = '@rific/review-prompt' }: ReviewPromptOptions = {}): ReviewPrompt => {
+export const createReviewPrompt = ({ minMoments = 3, minDays = 3, minDaysBetween = 120, storageKey = '@rific/review-prompt' }: ReviewPromptOptions = {}): ReviewPrompt => {
   // The web has no rating prompt, and a static export runs this on a server, which has no storage.
   if (Platform.OS === 'web') return { goodMoment: () => Promise.resolve(false) }
 
@@ -49,14 +52,14 @@ export const createReviewPrompt = ({ minMoments = 3, minDays = 3, storageKey = '
     await write(state)
 
     const version = Constants.expoConfig?.version ?? ''
-    if (!shouldAsk(state, Date.now(), version, { minMoments, minDays })) return false
+    if (!shouldAsk(state, Date.now(), version, { minMoments, minDays, minDaysBetween })) return false
 
     const storeReview = nativeStoreReview()
     // Not available in TestFlight.
     if (!storeReview || !(await storeReview.isAvailableAsync())) return false
     await storeReview.requestReview()
     // Only once it went through: one that failed (the app had gone to the background) is made at the next good moment.
-    await write({ firstOpenedAt: state.firstOpenedAt, moments: 0, askedVersion: version })
+    await write({ firstOpenedAt: state.firstOpenedAt, moments: 0, askedVersion: version, askedAt: Date.now() })
     return true
   }
 

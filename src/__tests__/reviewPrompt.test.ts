@@ -67,19 +67,30 @@ describe('createReviewPrompt', () => {
     expect(await createReviewPrompt().goodMoment()).toBe(true)
   })
 
-  it('asks once a version, and again after three more good moments in the next', async () => {
+  it('asks again only in a later version, 120 days on, after three more good moments', async () => {
     const prompt = createReviewPrompt({ minDays: 0 })
     expect(await moments(prompt, 4)).toEqual([false, false, true, false])
     constants.expoConfig = { version: '1.1.0' }
-    expect(await moments(prompt, 2)).toEqual([false, true])
+    expect(await moments(prompt, 3)).toEqual([false, false, false])
+    jest.setSystemTime(FIRST_OPENED + 119 * DAY)
+    expect(await prompt.goodMoment()).toBe(false)
+    jest.setSystemTime(FIRST_OPENED + 120 * DAY)
+    expect(await prompt.goodMoment()).toBe(true)
     expect(storeReview.requestReview).toHaveBeenCalledTimes(2)
+  })
+
+  it('goes by the days between asks it is given', async () => {
+    const prompt = createReviewPrompt({ minMoments: 1, minDays: 0, minDaysBetween: 0 })
+    expect(await prompt.goodMoment()).toBe(true)
+    constants.expoConfig = { version: '1.1.0' }
+    expect(await prompt.goodMoment()).toBe(true)
   })
 
   it('counts every one of several moments at once, and asks only once', async () => {
     const prompt = createReviewPrompt({ minDays: 0 })
     const asked = await Promise.all([1, 2, 3, 4, 5].map(() => prompt.goodMoment()))
     expect(asked).toEqual([false, false, true, false, false])
-    expect(stored()).toEqual({ firstOpenedAt: FIRST_OPENED, moments: 2, askedVersion: '1.0.0' })
+    expect(stored()).toEqual({ firstOpenedAt: FIRST_OPENED, moments: 2, askedVersion: '1.0.0', askedAt: FIRST_OPENED })
   })
 
   it('keeps its count under the key it is given', async () => {

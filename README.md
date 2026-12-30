@@ -8,7 +8,7 @@ The App Store and Google Play both limit how often their prompt appears, and nev
 
 - for **three good moments**: a win, something shared, something saved
 - until **three days** after the app was first opened
-- and asks **at most once per version** of the app, after three more good moments
+- then **at least 120 days** before it asks the same person again, and only in a **newer version** of the app, after three more good moments
 
 It keeps the count on the device and sends nothing anywhere.
 
@@ -61,6 +61,7 @@ Call it once, at module scope. Every option can be left out:
 | --- | --- | --- |
 | `minMoments` | `3` | Good moments before the first ask, and again before each later one |
 | `minDays` | `3` | Days since the app was first opened before it asks at all |
+| `minDaysBetween` | `120` | Days between one ask and the next, however many versions come out. The App Store shows at most three prompts in 365 days |
 | `storageKey` | `'@rific/review-prompt'` | Where the count is kept in AsyncStorage |
 
 Returns a `ReviewPrompt`:
@@ -82,7 +83,7 @@ The types `ReviewPrompt` and `ReviewPromptOptions` are exported too.
 | Android, installed any other way | Not reliably |
 | Web | Never: `goodMoment()` does nothing |
 
-To see it while developing, use `createReviewPrompt({ minMoments: 1, minDays: 0 })`. It still asks once per version, so delete the app between tries.
+To see it while developing, use `createReviewPrompt({ minMoments: 1, minDays: 0 })`. It still asks once per version and 120 days apart, so delete the app between tries.
 
 ---
 

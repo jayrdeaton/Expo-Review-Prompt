@@ -3,6 +3,7 @@ const DAY_MS = 24 * 60 * 60 * 1000
 export interface ReviewRules {
   minMoments: number
   minDays: number
+  minDaysBetween: number
 }
 
 // What's kept on the device between launches.
@@ -12,6 +13,8 @@ export interface ReviewState {
   moments: number
   // The app's version when it last asked.
   askedVersion?: string
+  // When it last asked.
+  askedAt?: number
 }
 
 const isNumber = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value)
@@ -27,4 +30,4 @@ export const parseState = (stored: string | null): ReviewState | null => {
   }
 }
 
-export const shouldAsk = (state: ReviewState, now: number, version: string, { minMoments, minDays }: ReviewRules): boolean => state.moments >= minMoments && now - state.firstOpenedAt >= minDays * DAY_MS && state.askedVersion !== version
+export const shouldAsk = (state: ReviewState, now: number, version: string, { minMoments, minDays, minDaysBetween }: ReviewRules): boolean => state.moments >= minMoments && now - state.firstOpenedAt >= minDays * DAY_MS && state.askedVersion !== version && (state.askedAt === undefined || now - state.askedAt >= minDaysBetween * DAY_MS)
