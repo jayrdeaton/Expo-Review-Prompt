@@ -1,6 +1,6 @@
 {
   "name": "@rific/review-prompt",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Ask for a store rating at the right time in Expo apps: the app reports good moments, and this decides when to show the system's prompt",
   "keywords": [
     "app-store",
